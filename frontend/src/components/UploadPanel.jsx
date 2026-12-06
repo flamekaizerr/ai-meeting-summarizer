@@ -86,19 +86,19 @@ function UploadPanel({ onUploaded }) {
   }
 
   return (
-    <section className="rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
+    <section className="rounded-lg border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6">
       <div>
-        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#1C1917]">Upload recording</h1>
-        <p className="mt-1 text-sm leading-6 text-[#57534E]">
+        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#1F2328]">Upload recording</h1>
+        <p className="mt-1 text-sm leading-6 text-[#57606A]">
           Add an audio file to transcribe speech, generate a summary, and extract action items.
         </p>
       </div>
 
       <form className="mt-5 space-y-4" onSubmit={handleSubmit}>
         <label className="block">
-          <span className="block text-sm font-medium text-[#1C1917]">Meeting title</span>
+          <span className="block text-sm font-medium text-[#1F2328]">Meeting title</span>
           <input
-            className="mt-1.5 w-full rounded-md border border-[#E5E5E0] bg-white px-3 py-2 text-base text-[#1C1917] placeholder:text-[#78716C] transition-colors duration-150 ease-out focus:border-[#1C1917] focus:outline-none sm:text-sm"
+            className="mt-1.5 w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-base text-[#1F2328] placeholder:text-[#57606A]/70 transition-colors duration-150 ease-out focus:border-[#0071E3] focus:outline-none focus:ring-2 focus:ring-[#0071E3]/20 sm:text-sm"
             onChange={(event) => setTitle(event.target.value)}
             placeholder="Weekly product sync"
             type="text"
@@ -107,12 +107,14 @@ function UploadPanel({ onUploaded }) {
         </label>
 
         <div>
-          <span className="block text-sm font-medium text-[#1C1917]">Audio file</span>
+          <span className="block text-sm font-medium text-[#1F2328]">Audio file</span>
           <label
             className={`mt-1.5 flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-md border border-dashed px-4 py-5 text-center transition-colors duration-150 ease-out ${
               isDragging
-                ? "border-[#1C1917] bg-[#F2F1EC]"
-                : "border-[#D6D3CD] bg-[#FAF9F6] hover:border-[#78716C] hover:bg-[#F2F1EC]/60"
+                ? "border-[#0071E3] bg-[#F0F7FF]"
+                : fileMetadata
+                  ? "border-[#0071E3]/60 bg-[#F0F7FF]/60"
+                  : "border-[#D1D5DB] bg-[#FBFBFA] hover:border-[#0071E3] hover:bg-[#F0F7FF]/60"
             }`}
             onDragLeave={() => setIsDragging(false)}
             onDragOver={(event) => {
@@ -135,7 +137,9 @@ function UploadPanel({ onUploaded }) {
 
             <svg
               aria-hidden="true"
-              className="h-5 w-5 text-[#57534E]"
+              className={`h-5 w-5 transition-colors duration-150 ease-out ${
+                isDragging || fileMetadata ? "text-[#0071E3]" : "text-[#57606A]"
+              }`}
               fill="none"
               stroke="currentColor"
               strokeWidth={1.75}
@@ -150,10 +154,10 @@ function UploadPanel({ onUploaded }) {
 
             {fileMetadata ? (
               <div className="mt-2.5 space-y-1">
-                <p className="max-w-full break-all text-sm font-medium text-[#1C1917]">{fileMetadata.name}</p>
-                <p className="font-mono text-xs tabular-nums text-[#57534E]">{fileMetadata.sizeLabel}</p>
+                <p className="max-w-full break-all text-sm font-medium text-[#1F2328]">{fileMetadata.name}</p>
+                <p className="font-mono text-xs tabular-nums text-[#57606A]">{fileMetadata.sizeLabel}</p>
                 <button
-                  className="mt-1 inline-block text-xs font-medium text-[#57534E] underline underline-offset-2 transition-colors duration-150 ease-out hover:text-[#1C1917]"
+                  className="mt-1 inline-block rounded-sm text-xs font-medium text-[#0071E3] underline underline-offset-2 transition-colors duration-150 ease-out hover:text-[#005BB5]"
                   onClick={handleClearFile}
                   type="button"
                 >
@@ -162,8 +166,8 @@ function UploadPanel({ onUploaded }) {
               </div>
             ) : (
               <div className="mt-2.5 space-y-1">
-                <p className="text-sm font-medium text-[#1C1917]">Drop audio here or click to browse</p>
-                <p className="font-mono text-xs text-[#78716C]">{allowedExtensions.join(", ")}</p>
+                <p className="text-sm font-medium text-[#1F2328]">Drop audio here or click to browse</p>
+                <p className="font-mono text-xs text-[#57606A]">{allowedExtensions.join(", ")}</p>
               </div>
             )}
           </label>
@@ -176,7 +180,7 @@ function UploadPanel({ onUploaded }) {
         )}
 
         <button
-          className="w-full rounded-md bg-[#1C1917] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 ease-out hover:bg-[#292524] active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+          className="w-full rounded-md bg-[#0071E3] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 ease-out hover:bg-[#005BB5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
           disabled={isUploading}
           type="submit"
         >

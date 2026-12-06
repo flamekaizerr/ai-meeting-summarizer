@@ -5,11 +5,11 @@ import MeetingDetailPage from "./pages/MeetingDetailPage";
 
 function App() {
   return (
-    <div className="min-h-screen bg-[#FAF9F6] text-[#1C1917]">
-      <header className="border-b border-[#E5E5E0] bg-white">
+    <div className="min-h-screen bg-[#FBFBFA] text-[#1F2328]">
+      <header className="border-b border-[#E5E7EB] bg-white">
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
           <Link
-            className="text-sm font-semibold tracking-[-0.01em] text-[#1C1917] transition-colors duration-150 ease-out hover:text-[#57534E]"
+            className="text-sm font-semibold tracking-[-0.01em] text-[#1F2328] transition-colors duration-150 ease-out hover:text-[#0071E3]"
             to="/"
           >
             Meeting Summarizer
@@ -20,8 +20,8 @@ function App() {
               className={({ isActive }) =>
                 `rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors duration-150 ease-out ${
                   isActive
-                    ? "bg-[#F2F1EC] text-[#1C1917]"
-                    : "text-[#57534E] hover:bg-[#F2F1EC]/70 hover:text-[#1C1917]"
+                    ? "bg-[#F0F7FF] text-[#0071E3]"
+                    : "text-[#57606A] hover:bg-[#F4F3F1] hover:text-[#1F2328]"
                 }`
               }
               end

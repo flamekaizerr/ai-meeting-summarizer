@@ -114,7 +114,7 @@ function MeetingDetailPage() {
       <Toast message={toast?.message} onDismiss={() => setToast(null)} type={toast?.type} />
 
       <Link
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition-colors duration-150 ease-out hover:text-[#1C1917]"
+        className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-[#0071E3] transition-colors duration-150 ease-out hover:text-[#005BB5]"
         to="/"
       >
         <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
@@ -126,11 +126,14 @@ function MeetingDetailPage() {
       {isLoading && <LoadingCard lines={6} title="Loading meeting" />}
 
       {error && (
-        <section className="mt-6 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-5 text-[#991B1B] sm:p-6" role="alert">
+        <section
+          className="mt-6 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-5 text-[#991B1B] shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6"
+          role="alert"
+        >
           <h2 className="text-base font-semibold">Could not load meeting</h2>
           <p className="mt-1 text-sm leading-6">{error}</p>
           <button
-            className="mt-4 rounded-md border border-[#FECACA] bg-white px-3.5 py-2 text-sm font-medium text-[#991B1B] transition-colors duration-150 ease-out hover:bg-[#FEF2F2] active:scale-[0.98]"
+            className="mt-4 rounded-md bg-[#0071E3] px-3.5 py-2 text-sm font-medium text-white transition-colors duration-150 ease-out hover:bg-[#005BB5] active:scale-[0.98]"
             onClick={() => loadMeeting({ showLoading: true })}
             type="button"
           >
@@ -141,42 +144,42 @@ function MeetingDetailPage() {
 
       {!isLoading && meeting && (
         <div className="mt-6 space-y-6">
-          <section className="rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
+          <section className="rounded-lg border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">
-                <h1 className="text-balance text-2xl font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
+                <h1 className="text-balance text-2xl font-semibold tracking-[-0.02em] text-[#1F2328] sm:text-3xl">
                   {meeting.title}
                 </h1>
-                <p className="mt-1 truncate font-mono text-xs text-[#78716C]">
+                <p className="mt-1 truncate font-mono text-xs text-[#57606A]">
                   {meeting.original_filename || meeting.audio_filename || "Audio file"}
                 </p>
               </div>
               <StatusBadge status={meeting.status} />
             </div>
 
-            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#E5E5E0] pt-4 sm:grid-cols-4">
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#E5E7EB] pt-4 sm:grid-cols-4">
               <div>
-                <dt className="text-xs font-medium text-[#78716C]">Created</dt>
-                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">{formatDate(meeting.created_at)}</dd>
+                <dt className="text-xs font-medium text-[#57606A]">Created</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1F2328]">{formatDate(meeting.created_at)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#78716C]">Updated</dt>
-                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">{formatDate(meeting.updated_at)}</dd>
+                <dt className="text-xs font-medium text-[#57606A]">Updated</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1F2328]">{formatDate(meeting.updated_at)}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#78716C]">Language</dt>
-                <dd className="mt-1 font-mono text-xs text-[#1C1917]">{meeting.transcript?.language || "Pending"}</dd>
+                <dt className="text-xs font-medium text-[#57606A]">Language</dt>
+                <dd className="mt-1 font-mono text-xs text-[#1F2328]">{meeting.transcript?.language || "Pending"}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-[#78716C]">File size</dt>
-                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">
+                <dt className="text-xs font-medium text-[#57606A]">File size</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1F2328]">
                   {meeting.audio_size_bytes ? `${(meeting.audio_size_bytes / 1024 / 1024).toFixed(2)} MB` : "Unknown"}
                 </dd>
               </div>
             </dl>
 
             {processingStatuses.has(meeting.status) && (
-              <p className="mt-4 rounded-md border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2.5 text-sm text-[#9A3412]">
+              <p className="mt-4 rounded-md border border-[#BFDBFE] bg-[#F0F7FF] px-3.5 py-2.5 text-sm text-[#005BB5]">
                 Processing audio in the background. This page refreshes automatically.
               </p>
             )}
@@ -195,23 +198,23 @@ function MeetingDetailPage() {
             <ActionItemsPanel actionItems={meeting.action_items || []} onToggle={handleToggleActionItem} />
           </div>
 
-          <section className="rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
+          <section className="rounded-lg border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6">
             <div className="flex items-baseline justify-between gap-4">
-              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#1C1917]">Transcript</h2>
+              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#1F2328]">Transcript</h2>
               {meeting.transcript?.duration_seconds != null && (
-                <span className="font-mono text-xs tabular-nums text-[#57534E]">
+                <span className="font-mono text-xs tabular-nums text-[#57606A]">
                   {formatDuration(meeting.transcript.duration_seconds)} ({Math.round(meeting.transcript.duration_seconds)}s)
                 </span>
               )}
             </div>
 
-            <div className="mt-4 border-t border-[#E5E5E0] pt-4">
+            <div className="mt-4 border-t border-[#E5E7EB] pt-4">
               {meeting.transcript?.text ? (
-                <p className="max-h-[32rem] max-w-[65ch] overflow-auto whitespace-pre-wrap text-[15px] leading-7 text-[#1C1917]">
+                <p className="max-h-[32rem] max-w-[65ch] overflow-auto whitespace-pre-wrap text-[15px] leading-7 text-[#1F2328]">
                   {meeting.transcript.text}
                 </p>
               ) : (
-                <p className="text-sm text-[#78716C]">Transcript will appear here after processing completes.</p>
+                <p className="text-sm text-[#57606A]">Transcript will appear here after processing completes.</p>
               )}
             </div>
           </section>
