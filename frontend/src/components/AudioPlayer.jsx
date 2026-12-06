@@ -1,23 +1,32 @@
 import { getMeetingAudioUrl } from "../services/api";
 
+function formatDuration(seconds) {
+  if (!seconds && seconds !== 0) {
+    return null;
+  }
+
+  const totalSeconds = Math.round(seconds);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
 function AudioPlayer({ meeting }) {
+  const durationLabel = formatDuration(meeting.transcript?.duration_seconds);
+
   return (
-    <section className="rounded-3xl border border-white/10 bg-white/[0.07] p-6">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">Playback</p>
-          <h2 className="mt-3 text-2xl font-bold text-white">Original audio</h2>
+    <section className="rounded-lg border border-[#E5E5E0] bg-white p-5">
+      <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+        <h2 className="text-sm font-semibold text-[#1C1917]">Original audio</h2>
+        <div className="flex items-center gap-3 font-mono text-xs tabular-nums text-[#78716C]">
+          <span className="truncate">{meeting.original_filename || meeting.audio_filename || "Meeting audio"}</span>
+          {durationLabel && <span>{durationLabel}</span>}
         </div>
-        <p className="text-sm text-slate-400">{meeting.original_filename || meeting.audio_filename || "Meeting audio"}</p>
       </div>
 
-      <audio className="mt-5 w-full rounded-2xl" controls preload="metadata" src={getMeetingAudioUrl(meeting.id)}>
+      <audio className="mt-3 w-full" controls preload="metadata" src={getMeetingAudioUrl(meeting.id)}>
         Your browser does not support audio playback.
       </audio>
-
-      <p className="mt-3 text-xs leading-5 text-slate-500">
-        Audio streams from the backend so Supabase service credentials remain private.
-      </p>
     </section>
   );
 }
