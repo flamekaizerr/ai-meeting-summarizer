@@ -18,6 +18,13 @@ function formatDate(dateValue) {
   }).format(new Date(dateValue));
 }
 
+function formatDuration(seconds) {
+  const totalSeconds = Math.round(seconds);
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+
 function MeetingDetailPage() {
   const { meetingId } = useParams();
   const [meeting, setMeeting] = useState(null);
@@ -97,27 +104,33 @@ function MeetingDetailPage() {
 
     const previousStatus = previousStatusRef.current;
     if (processingStatuses.has(previousStatus) && meeting.status === "completed") {
-      setToast({ message: "AI processing finished. Your summary is ready.", type: "success" });
+      setToast({ message: "Processing finished. Summary and action items are ready.", type: "success" });
     }
     previousStatusRef.current = meeting.status;
   }, [meeting?.status]);
 
   return (
-    <div className="mx-auto max-w-6xl">
+    <div>
       <Toast message={toast?.message} onDismiss={() => setToast(null)} type={toast?.type} />
 
-      <Link className="text-sm font-semibold text-cyan-300 transition hover:text-cyan-200" to="/">
-        ← Back to dashboard
+      <Link
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-[#57534E] transition-colors duration-150 ease-out hover:text-[#1C1917]"
+        to="/"
+      >
+        <svg aria-hidden="true" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.75} viewBox="0 0 24 24">
+          <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+        Back to meetings
       </Link>
 
-      {isLoading && <LoadingCard title="Loading meeting" lines={6} />}
+      {isLoading && <LoadingCard lines={6} title="Loading meeting" />}
 
       {error && (
-        <section className="mt-8 rounded-3xl border border-rose-400/20 bg-rose-400/10 p-6 text-rose-100">
-          <h2 className="text-xl font-bold">Could not load meeting</h2>
-          <p className="mt-2 text-sm leading-6">{error}</p>
+        <section className="mt-6 rounded-lg border border-[#FECACA] bg-[#FEF2F2] p-5 text-[#991B1B] sm:p-6" role="alert">
+          <h2 className="text-base font-semibold">Could not load meeting</h2>
+          <p className="mt-1 text-sm leading-6">{error}</p>
           <button
-            className="mt-5 rounded-2xl border border-rose-300/30 px-4 py-2 text-sm font-semibold transition hover:bg-rose-300/10"
+            className="mt-4 rounded-md border border-[#FECACA] bg-white px-3.5 py-2 text-sm font-medium text-[#991B1B] transition-colors duration-150 ease-out hover:bg-[#FEF2F2] active:scale-[0.98]"
             onClick={() => loadMeeting({ showLoading: true })}
             type="button"
           >
@@ -127,81 +140,80 @@ function MeetingDetailPage() {
       )}
 
       {!isLoading && meeting && (
-        <div className="mt-8 space-y-6">
-          <section className="rounded-3xl border border-white/10 bg-white/[0.07] p-6 shadow-2xl shadow-cyan-950/20 backdrop-blur">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">Meeting detail</p>
-                <h1 className="mt-3 text-3xl font-bold text-white sm:text-5xl">{meeting.title}</h1>
-                <p className="mt-3 text-sm text-slate-400">{meeting.original_filename || meeting.audio_filename || "Audio file"}</p>
+        <div className="mt-6 space-y-6">
+          <section className="rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="min-w-0">
+                <h1 className="text-balance text-2xl font-semibold tracking-[-0.02em] text-[#1C1917] sm:text-3xl">
+                  {meeting.title}
+                </h1>
+                <p className="mt-1 truncate font-mono text-xs text-[#78716C]">
+                  {meeting.original_filename || meeting.audio_filename || "Audio file"}
+                </p>
               </div>
               <StatusBadge status={meeting.status} />
             </div>
 
-            <div className="mt-6 grid gap-3 text-sm text-slate-300 sm:grid-cols-2 lg:grid-cols-4">
-              <div className="rounded-2xl bg-slate-950/60 p-4">
-                <span className="block text-xs uppercase tracking-wide text-slate-500">Created</span>
-                <span className="mt-1 block font-semibold">{formatDate(meeting.created_at)}</span>
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-[#E5E5E0] pt-4 sm:grid-cols-4">
+              <div>
+                <dt className="text-xs font-medium text-[#78716C]">Created</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">{formatDate(meeting.created_at)}</dd>
               </div>
-              <div className="rounded-2xl bg-slate-950/60 p-4">
-                <span className="block text-xs uppercase tracking-wide text-slate-500">Updated</span>
-                <span className="mt-1 block font-semibold">{formatDate(meeting.updated_at)}</span>
+              <div>
+                <dt className="text-xs font-medium text-[#78716C]">Updated</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">{formatDate(meeting.updated_at)}</dd>
               </div>
-              <div className="rounded-2xl bg-slate-950/60 p-4">
-                <span className="block text-xs uppercase tracking-wide text-slate-500">Transcript</span>
-                <span className="mt-1 block font-semibold">{meeting.transcript?.language || "Pending"}</span>
+              <div>
+                <dt className="text-xs font-medium text-[#78716C]">Language</dt>
+                <dd className="mt-1 font-mono text-xs text-[#1C1917]">{meeting.transcript?.language || "Pending"}</dd>
               </div>
-              <div className="rounded-2xl bg-slate-950/60 p-4">
-                <span className="block text-xs uppercase tracking-wide text-slate-500">File size</span>
-                <span className="mt-1 block font-semibold">
+              <div>
+                <dt className="text-xs font-medium text-[#78716C]">File size</dt>
+                <dd className="mt-1 font-mono text-xs tabular-nums text-[#1C1917]">
                   {meeting.audio_size_bytes ? `${(meeting.audio_size_bytes / 1024 / 1024).toFixed(2)} MB` : "Unknown"}
-                </span>
+                </dd>
               </div>
-            </div>
+            </dl>
 
             {processingStatuses.has(meeting.status) && (
-              <p className="mt-6 rounded-2xl border border-amber-400/20 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
-                AI processing is still running. This page refreshes automatically every few seconds.
-              </p>
-            )}
-
-            {meeting.status === "completed" && (
-              <p className="mt-6 rounded-2xl border border-emerald-400/20 bg-emerald-400/10 px-4 py-3 text-sm text-emerald-100">
-                Processing complete. Summary, transcript, and action items are ready.
+              <p className="mt-4 rounded-md border border-[#FED7AA] bg-[#FFF7ED] px-3.5 py-2.5 text-sm text-[#9A3412]">
+                Processing audio in the background. This page refreshes automatically.
               </p>
             )}
 
             {meeting.status === "failed" && (
-              <p className="mt-6 rounded-2xl border border-rose-400/20 bg-rose-400/10 px-4 py-3 text-sm text-rose-100">
-                Processing failed. Check backend logs and confirm Groq/OpenRouter/Supabase environment variables are configured correctly.
+              <p className="mt-4 rounded-md border border-[#FECACA] bg-[#FEF2F2] px-3.5 py-2.5 text-sm text-[#991B1B]">
+                Processing failed. Check backend logs and confirm Groq, OpenRouter, and Supabase environment variables.
               </p>
             )}
           </section>
 
           <AudioPlayer meeting={meeting} />
 
-          <section className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:items-start">
             <SummaryPanel summary={meeting.summary} />
             <ActionItemsPanel actionItems={meeting.action_items || []} onToggle={handleToggleActionItem} />
-          </section>
+          </div>
 
-          <section className="rounded-3xl border border-white/10 bg-white/[0.07] p-6">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-sm font-semibold uppercase tracking-[0.25em] text-cyan-300">Transcript</p>
-                <h2 className="mt-3 text-2xl font-bold text-white">Full text</h2>
-              </div>
-              {meeting.transcript?.duration_seconds && (
-                <p className="text-sm text-slate-400">{Math.round(meeting.transcript.duration_seconds)} seconds</p>
+          <section className="rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-lg font-semibold tracking-[-0.02em] text-[#1C1917]">Transcript</h2>
+              {meeting.transcript?.duration_seconds != null && (
+                <span className="font-mono text-xs tabular-nums text-[#57534E]">
+                  {formatDuration(meeting.transcript.duration_seconds)} ({Math.round(meeting.transcript.duration_seconds)}s)
+                </span>
               )}
             </div>
-            {meeting.transcript?.text ? (
-              <p className="mt-5 max-h-[32rem] overflow-auto whitespace-pre-wrap rounded-2xl bg-slate-950/60 p-5 leading-7 text-slate-300">
-                {meeting.transcript.text}
-              </p>
-            ) : (
-              <p className="mt-5 rounded-2xl bg-slate-950/60 p-5 text-slate-400">Transcript will appear here after processing completes.</p>
-            )}
+
+            <div className="mt-4 border-t border-[#E5E5E0] pt-4">
+              {meeting.transcript?.text ? (
+                <p className="max-h-[32rem] max-w-[65ch] overflow-auto whitespace-pre-wrap text-[15px] leading-7 text-[#1C1917]">
+                  {meeting.transcript.text}
+                </p>
+              ) : (
+                <p className="text-sm text-[#78716C]">Transcript will appear here after processing completes.</p>
+              )}
+            </div>
           </section>
         </div>
       )}

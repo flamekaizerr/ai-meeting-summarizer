@@ -1,12 +1,31 @@
 function LoadingCard({ title = "Loading", lines = 4 }) {
   return (
-    <section className="mt-8 rounded-3xl border border-white/10 bg-white/[0.07] p-6 shadow-2xl shadow-cyan-950/20 backdrop-blur">
-      <div className="h-4 w-32 animate-pulse rounded-full bg-cyan-300/20" />
-      <div className="mt-4 h-8 w-2/3 animate-pulse rounded-full bg-white/10" />
+    <section aria-busy="true" className="mt-6 rounded-lg border border-[#E5E5E0] bg-white p-5 sm:p-6">
       <p className="sr-only">{title}</p>
-      <div className="mt-8 space-y-3">
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-2.5">
+          <div className="h-6 w-56 rounded-md bg-[#F2F1EC]" />
+          <div className="h-4 w-40 rounded-md bg-[#F2F1EC]" />
+        </div>
+        <div className="h-6 w-20 rounded-md bg-[#F2F1EC]" />
+      </div>
+
+      <div className="mt-5 grid grid-cols-2 gap-4 border-t border-[#E5E5E0] pt-4 sm:grid-cols-4">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div className="space-y-1.5" key={index}>
+            <div className="h-3 w-14 rounded bg-[#F2F1EC]" />
+            <div className="h-4 w-24 rounded bg-[#F2F1EC]" />
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 space-y-2.5 border-t border-[#E5E5E0] pt-5">
         {Array.from({ length: lines }).map((_, index) => (
-          <div className="h-4 animate-pulse rounded-full bg-white/10" key={index} style={{ width: `${95 - index * 12}%` }} />
+          <div
+            className="h-4 rounded bg-[#F2F1EC]"
+            key={index}
+            style={{ width: `${Math.max(45, 96 - index * 10)}%` }}
+          />
         ))}
       </div>
     </section>

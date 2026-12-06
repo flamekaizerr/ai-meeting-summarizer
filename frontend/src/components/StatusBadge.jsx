@@ -1,16 +1,33 @@
-const statusStyles = {
-  uploaded: "border-sky-400/30 bg-sky-400/10 text-sky-200",
-  processing: "border-amber-400/30 bg-amber-400/10 text-amber-200",
-  completed: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
-  failed: "border-rose-400/30 bg-rose-400/10 text-rose-200",
+const statusConfig = {
+  uploaded: {
+    label: "Uploaded",
+    className: "border-[#E5E5E0] bg-[#F2F1EC] text-[#57534E]",
+  },
+  processing: {
+    label: "Processing",
+    className: "border-[#FED7AA] bg-[#FFF7ED] text-[#9A3412]",
+  },
+  completed: {
+    label: "Completed",
+    className: "border-[#BBF7D0] bg-[#F0FDF4] text-[#166534]",
+  },
+  failed: {
+    label: "Failed",
+    className: "border-[#FECACA] bg-[#FEF2F2] text-[#991B1B]",
+  },
 };
 
 function StatusBadge({ status }) {
-  const style = statusStyles[status] || "border-slate-400/30 bg-slate-400/10 text-slate-200";
+  const config = statusConfig[status] || {
+    label: status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown",
+    className: "border-[#E5E5E0] bg-[#F2F1EC] text-[#57534E]",
+  };
 
   return (
-    <span className={`inline-flex rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-wide ${style}`}>
-      {status}
+    <span
+      className={`inline-flex shrink-0 items-center rounded-md border px-2 py-0.5 text-xs font-medium ${config.className}`}
+    >
+      {config.label}
     </span>
   );
 }

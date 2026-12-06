@@ -37,16 +37,19 @@ function HomePage() {
   }, [toast]);
 
   function handleUploaded(uploadedMeeting) {
-    setMeetings((currentMeetings) => [uploadedMeeting, ...currentMeetings.filter((meeting) => meeting.id !== uploadedMeeting.id)]);
-    setToast({ message: "Upload started. AI processing is running in the background.", type: "success" });
+    setMeetings((currentMeetings) => [
+      uploadedMeeting,
+      ...currentMeetings.filter((meeting) => meeting.id !== uploadedMeeting.id),
+    ]);
+    setToast({ message: "Upload started. Processing audio in the background.", type: "success" });
   }
 
   return (
     <>
       <Toast message={toast?.message} onDismiss={() => setToast(null)} type={toast?.type} />
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,360px)_minmax(0,1fr)] lg:items-start">
         <UploadPanel onUploaded={handleUploaded} />
-        <Dashboard meetings={meetings} isLoading={isLoading} error={error} onRefresh={loadMeetings} />
+        <Dashboard error={error} isLoading={isLoading} meetings={meetings} onRefresh={loadMeetings} />
       </div>
     </>
   );
