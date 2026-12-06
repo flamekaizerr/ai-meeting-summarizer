@@ -11,7 +11,7 @@ function Toast({ message, type = "success", onDismiss }) {
   return (
     <div
       aria-live="polite"
-      className={`fixed right-4 top-16 z-50 flex max-w-sm items-start gap-3 rounded-lg border px-4 py-3 shadow-sm ${containerStyles}`}
+      className={`fixed right-4 top-16 z-50 flex max-w-sm items-start gap-3 rounded-lg border px-4 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${containerStyles}`}
       role="status"
     >
       {isError ? (

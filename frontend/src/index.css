@@ -4,15 +4,30 @@
 
 @layer base {
   html {
-    background-color: #faf9f6;
-    color: #1c1917;
+    background-color: #fbfbfa;
+    color: #1f2328;
     font-family: "IBM Plex Sans", system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: #faf9f6;
-    color: #1c1917;
+    background-color: #fbfbfa;
+    color: #1f2328;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #0071e3;
+    outline-offset: 2px;
+  }
+
+  input[type="checkbox"],
+  input[type="range"],
+  audio {
+    accent-color: #0071e3;
   }
 }

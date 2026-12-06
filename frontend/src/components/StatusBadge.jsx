@@ -1,11 +1,11 @@
 const statusConfig = {
   uploaded: {
     label: "Uploaded",
-    className: "border-[#E5E5E0] bg-[#F2F1EC] text-[#57534E]",
+    className: "border-[#E5E7EB] bg-[#F4F3F1] text-[#57606A]",
   },
   processing: {
     label: "Processing",
-    className: "border-[#FED7AA] bg-[#FFF7ED] text-[#9A3412]",
+    className: "border-[#BFDBFE] bg-[#F0F7FF] text-[#005BB5]",
   },
   completed: {
     label: "Completed",
@@ -20,7 +20,7 @@ const statusConfig = {
 function StatusBadge({ status }) {
   const config = statusConfig[status] || {
     label: status ? status.charAt(0).toUpperCase() + status.slice(1) : "Unknown",
-    className: "border-[#E5E5E0] bg-[#F2F1EC] text-[#57534E]",
+    className: "border-[#E5E7EB] bg-[#F4F3F1] text-[#57606A]",
   };
 
   return (
