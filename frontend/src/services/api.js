@@ -1,7 +1,7 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
+  baseURL: import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? "https://agy-vm.tail53c02a.ts.net:8443" : "http://localhost:8000"),
 });
 
 export async function uploadMeetingAudio({ title, file }) {
