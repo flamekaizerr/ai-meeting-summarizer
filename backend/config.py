@@ -15,6 +15,7 @@ class Settings(BaseSettings):
     supabase_storage_bucket: str = "meeting-audio"
     groq_api_key: str | None = None
     groq_transcription_model: str = "whisper-large-v3-turbo"
+    groq_summary_model: str = "openai/gpt-oss-20b"
     openrouter_api_key: str | None = None
     openrouter_summary_model: str = "google/gemma-4-31b-it:free"
 
