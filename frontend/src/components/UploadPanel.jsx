@@ -9,6 +9,7 @@ function UploadPanel({ onUploaded }) {
   const [file, setFile] = useState(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef(null);
 
@@ -55,6 +56,39 @@ function UploadPanel({ onUploaded }) {
     }
   }
 
+  async function handleLoadDemo() {
+    if (isLoadingDemo || isUploading) {
+      return;
+    }
+
+    setError("");
+    setIsLoadingDemo(true);
+    try {
+      const response = await fetch("/sample-meeting.mp3");
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`);
+      }
+
+      const blob = await response.blob();
+      if (blob.size === 0) {
+        throw new Error("Sample audio file is empty");
+      }
+
+      const demoFile = new File([blob], "q4-product-sync-demo.mp3", { type: "audio/mpeg" });
+      setFile(demoFile);
+      setTitle("Q4 Product Sync (Demo)");
+      setError("");
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    } catch (loadError) {
+      const reason = loadError instanceof Error && loadError.message ? ` (${loadError.message})` : "";
+      setError(`Unable to load demo audio${reason}.`);
+    } finally {
+      setIsLoadingDemo(false);
+    }
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
@@ -88,7 +122,17 @@ function UploadPanel({ onUploaded }) {
   return (
     <section className="rounded-lg border border-[#E5E7EB] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-6">
       <div>
-        <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#1F2328]">Upload recording</h1>
+        <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+          <h1 className="text-lg font-semibold tracking-[-0.02em] text-[#1F2328]">Upload recording</h1>
+          <button
+            className="shrink-0 rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#0071E3] transition-colors duration-150 ease-out hover:border-[#0071E3]/40 hover:bg-[#F0F7FF] hover:text-[#005BB5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={isLoadingDemo || isUploading}
+            onClick={handleLoadDemo}
+            type="button"
+          >
+            {isLoadingDemo ? "Loading demo..." : "Load demo"}
+          </button>
+        </div>
         <p className="mt-1 text-sm leading-6 text-[#57606A]">
           Add an audio file to transcribe speech, generate a summary, and extract action items.
         </p>
@@ -181,7 +225,7 @@ function UploadPanel({ onUploaded }) {
 
         <button
           className="w-full rounded-md bg-[#0071E3] px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 ease-out hover:bg-[#005BB5] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0071E3] focus-visible:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50"
-          disabled={isUploading}
+          disabled={isUploading || isLoadingDemo}
           type="submit"
         >
           {isUploading ? "1/2 Uploading audio..." : "Upload and summarize"}
