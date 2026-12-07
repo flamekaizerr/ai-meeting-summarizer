@@ -9,7 +9,7 @@ function formatDate(dateValue) {
   }).format(new Date(dateValue));
 }
 
-function Dashboard({ meetings, isLoading, error, onRefresh }) {
+function Dashboard({ meetings, isLoading, isPolling = false, error, onRefresh }) {
   return (
     <section className="overflow-hidden rounded-lg border border-[#E5E7EB] bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
       <div className="flex items-center justify-between gap-4 border-b border-[#E5E7EB] px-5 py-4">
@@ -20,13 +20,21 @@ function Dashboard({ meetings, isLoading, error, onRefresh }) {
           )}
         </div>
 
-        <button
-          className="rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2328] transition-colors duration-150 ease-out hover:border-[#0071E3]/40 hover:bg-[#F0F7FF] hover:text-[#0071E3] active:scale-[0.98]"
-          onClick={onRefresh}
-          type="button"
-        >
-          Refresh
-        </button>
+        <div className="flex items-center gap-3">
+          {isPolling && (
+            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#0071E3]">
+              <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-[#0071E3]" />
+              Live updating
+            </span>
+          )}
+          <button
+            className="rounded-md border border-[#E5E7EB] bg-white px-3 py-1.5 text-xs font-medium text-[#1F2328] transition-colors duration-150 ease-out hover:border-[#0071E3]/40 hover:bg-[#F0F7FF] hover:text-[#0071E3] active:scale-[0.98]"
+            onClick={onRefresh}
+            type="button"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
 
       {error && (
