@@ -16,3 +16,4 @@ dist/
 *.webm
 *.mp4
 supabase-agent-prompt.txt
+!frontend/public/sample-meeting.mp3
