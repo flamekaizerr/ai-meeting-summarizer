@@ -53,48 +53,74 @@ async def transcribe_audio(*, audio_bytes: bytes, filename: str, content_type: s
 
 
 async def summarize_transcript(transcript_text: str) -> SummaryResult:
-    if not settings.openrouter_api_key:
-        raise RuntimeError("OPENROUTER_API_KEY is not configured")
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You extract useful meeting notes. Return only valid JSON with keys "
+                "summary and action_items. action_items must be an array of objects with "
+                "description, assignee, and due_date fields. Use null when assignee or due_date is unknown."
+            ),
+        },
+        {
+            "role": "user",
+            "content": f"Transcript:\n{transcript_text}",
+        },
+    ]
 
-    headers = {
-        "Authorization": f"Bearer {settings.openrouter_api_key}",
-        "Content-Type": "application/json",
-        "HTTP-Referer": "https://ai-meeting-summarizer.local",
-        "X-Title": "AI Meeting Summarizer",
-    }
-    payload = {
-        "model": settings.openrouter_summary_model,
-        "messages": [
-            {
-                "role": "system",
-                "content": (
-                    "You extract useful meeting notes. Return only valid JSON with keys "
-                    "summary and action_items. action_items must be an array of objects with "
-                    "description, assignee, and due_date fields. Use null when assignee or due_date is unknown."
-                ),
-            },
-            {
-                "role": "user",
-                "content": f"Transcript:\n{transcript_text}",
-            },
-        ],
-        "temperature": 0.2,
-    }
+    content: str | None = None
 
-    response = None
-    async with httpx.AsyncClient(timeout=120) as client:
-        for attempt in range(6):
-            response = await client.post(
-                "https://openrouter.ai/api/v1/chat/completions",
-                headers=headers,
-                json=payload,
-            )
-            if response.status_code != 429 or attempt == 5:
-                break
-            await asyncio.sleep(15 * (attempt + 1))
+    if settings.groq_api_key:
+        try:
+            async with httpx.AsyncClient(timeout=30) as client:
+                groq_resp = await client.post(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {settings.groq_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": settings.groq_summary_model,
+                        "messages": messages,
+                        "temperature": 0.2,
+                    },
+                )
+                if groq_resp.status_code == 200:
+                    content = groq_resp.json()["choices"][0]["message"]["content"]
+        except Exception:
+            content = None
 
-    response.raise_for_status()
-    content = response.json()["choices"][0]["message"]["content"]
+    if content is None:
+        if not settings.openrouter_api_key:
+            raise RuntimeError("Neither Groq nor OpenRouter summarization succeeded")
+
+        headers = {
+            "Authorization": f"Bearer {settings.openrouter_api_key}",
+            "Content-Type": "application/json",
+            "HTTP-Referer": "https://ai-meeting-summarizer.local",
+            "X-Title": "AI Meeting Summarizer",
+        }
+        payload = {
+            "model": settings.openrouter_summary_model,
+            "messages": messages,
+            "temperature": 0.2,
+        }
+
+        response = None
+        async with httpx.AsyncClient(timeout=120) as client:
+            for attempt in range(6):
+                response = await client.post(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    headers=headers,
+                    json=payload,
+                )
+                if response.status_code != 429 or attempt == 5:
+                    break
+                await asyncio.sleep(15 * (attempt + 1))
+
+        response.raise_for_status()
+        content = response.json()["choices"][0]["message"]["content"]
+
     parsed = parse_summary_response(content)
     return SummaryResult(
         summary=parsed.get("summary", "").strip(),
